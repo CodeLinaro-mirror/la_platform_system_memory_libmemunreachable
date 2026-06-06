@@ -77,9 +77,6 @@ bool HeapWalker::Allocation(uintptr_t begin, uintptr_t end) {
 // With MTE we set PSTATE.TCO during the access to suppress tag checks.
 static uintptr_t ReadWordAtAddressUnsafe(uintptr_t word_ptr)
     __attribute__((no_sanitize("address", "hwaddress"))) {
-#if defined(__BIONIC__)
-  ScopedDisableMTE x;
-#endif
   return *reinterpret_cast<uintptr_t*>(word_ptr);
 }
 
@@ -103,6 +100,10 @@ bool HeapWalker::WordContainsAllocationPtr(uintptr_t word_ptr, Range* range, All
 }
 
 void HeapWalker::RecurseRoot(const Range& root) {
+#if defined(__BIONIC__)
+  ScopedDisableMTE x;
+#endif
+
   allocator::vector<Range> to_do(1, root, allocator_);
   while (!to_do.empty()) {
     Range range = to_do.back();
