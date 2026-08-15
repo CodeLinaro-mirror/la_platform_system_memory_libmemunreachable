@@ -387,10 +387,10 @@ void HeapImpl::MapFree(void* ptr) {
 
   assert(*allocation != nullptr);
 
-  munmap((*allocation)->ptr, (*allocation)->size);
-  FreeLocked(*allocation);
-
-  *allocation = (*allocation)->next;
+  MapAllocation* saved_allocation = *allocation;
+  *allocation = saved_allocation->next;
+  munmap(saved_allocation->ptr, saved_allocation->size);
+  FreeLocked(saved_allocation);
 }
 
 void HeapImpl::MoveToFreeList(Chunk* chunk, int bucket) {
